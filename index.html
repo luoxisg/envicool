@@ -1,458 +1,1008 @@
+ 
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Axiomdeta x 英维克 | 战略协同概览</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    <!-- Chosen Palette: Warm Neutrals & Corporate Deep Tones -->
-    <!-- Application Structure Plan: 
-         1. Hero Section: Sets the context of the strategic partnership.
-         2. Interactive Strategy Cards: Three cards representing the 3 core directions (Shenzhen, Thailand, Singapore/Johor). Clicking these acts as the main navigation.
-         3. Dynamic Detail Section: A central area that updates based on the selected strategy. It contains specific narrative context and a dedicated Chart.js visualization for that domain.
-         4. Synthesis Dashboard: A 'Strategic Radar' section at the bottom to summarize the holistic benefits of the cooperation.
-         This structure transforms the linear list of the source report into a holistic ecosystem view.
-    -->
-    <!-- Visualization & Content Choices:
-         - Liquid Cooling (Shenzhen): Line Chart to show PUE reduction trends (Goal: Inform/Change).
-         - Manufacturing (Thailand): Bar Chart to compare capacity/output (Goal: Compare).
-         - Engineering Delivery (SG/JB): Doughnut Chart for resource allocation/service types (Goal: Inform).
-         - Overall Strategy: Radar Chart to show multidimensional strengths (Goal: Relationships).
-         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. All visuals via HTML/CSS/Canvas.
-    -->
-    <style>
-        /* Custom styles for chart containers to ensure responsiveness without overflow */
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 600px; /* Constraint for large screens */
-            height: 300px;
-            margin: 0 auto; /* Center horizontally */
-        }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 350px;
-            }
-        }
-        
-        body {
-            background-color: #f5f5f4; /* Warm Stone-100 */
-            color: #44403c; /* Stone-700 */
-        }
-        
-        .active-card {
-            border-color: #0f766e; /* Teal-700 */
-            background-color: #f0fdfa; /* Teal-50 */
-            transform: translateY(-4px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Envicool × AxiomDeta | Partner Enablement Dashboard</title>
 
-        .tab-transition {
-            transition: all 0.3s ease-in-out;
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root{
+      --bg:#050608;
+      --fg:#e7e7ea;
+      --muted:#a5a5b0;
+      --glass: rgba(255,255,255,0.06);
+      --glass2: rgba(255,255,255,0.10);
+      --line: rgba(255,255,255,0.12);
+      --teal: #14b8a6;
+      --cyan: #22d3ee;
+      --vio:  #a78bfa;
+      --pink: #fb7185;
+      --amber:#fbbf24;
+    }
+
+    html,body{height:100%; background: var(--bg); color: var(--fg);}
+    body{overflow-x:hidden;}
+
+    /* Animated gradient aurora */
+    .aurora{
+      position: fixed;
+      inset: -40vh -20vw;
+      background:
+        radial-gradient(60vw 60vw at 25% 20%, rgba(20,184,166,0.35), transparent 55%),
+        radial-gradient(55vw 55vw at 80% 25%, rgba(34,211,238,0.25), transparent 60%),
+        radial-gradient(55vw 55vw at 60% 75%, rgba(167,139,250,0.24), transparent 60%),
+        radial-gradient(55vw 55vw at 20% 85%, rgba(251,113,133,0.20), transparent 60%);
+      filter: blur(28px) saturate(120%);
+      opacity: 0.95;
+      animation: drift 14s ease-in-out infinite alternate;
+      pointer-events:none;
+      z-index:-3;
+    }
+    @keyframes drift{
+      from{ transform: translate3d(-2%, -1%, 0) scale(1.02) rotate(-1deg); }
+      to  { transform: translate3d( 2%,  1%, 0) scale(1.06) rotate( 1deg); }
+    }
+
+    /* Subtle grid */
+    .gridmask{
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(60% 45% at 50% 20%, black 35%, transparent 75%);
+      opacity: 0.35;
+      pointer-events:none;
+      z-index:-2;
+    }
+
+    /* Particles canvas */
+    #fx{
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Glass cards */
+    .glass{
+      background: linear-gradient(180deg, var(--glass2), var(--glass));
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      backdrop-filter: blur(14px);
+    }
+
+    /* Neon stroke text */
+    .neon{
+      text-shadow:
+        0 0 22px rgba(34,211,238,0.35),
+        0 0 48px rgba(20,184,166,0.22);
+    }
+
+    /* Shimmer button */
+    .shine{
+      position: relative;
+      overflow: hidden;
+    }
+    .shine::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: conic-gradient(from 180deg at 50% 50%, rgba(34,211,238,0.0), rgba(34,211,238,0.5), rgba(167,139,250,0.55), rgba(251,113,133,0.45), rgba(34,211,238,0.0));
+      filter: blur(10px);
+      opacity: 0.9;
+      animation: spin 4.2s linear infinite;
+      z-index:0;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+    .shine > span{ position: relative; z-index: 1; }
+
+    /* Scroll reveal baseline */
+    .reveal{opacity:0; transform: translateY(22px) scale(0.98);}
+
+    /* Tilt effect */
+    .tilt{
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .tilt .tiltGlow{
+      position:absolute;
+      inset:-1px;
+      background: radial-gradient(600px 220px at var(--mx,50%) var(--my,50%), rgba(34,211,238,0.20), transparent 55%);
+      opacity:0;
+      transition: opacity .2s ease;
+      pointer-events:none;
+      border-radius: 20px;
+    }
+    .tilt:hover .tiltGlow{opacity:1;}
+
+    /* Data pill */
+    .pill{
+      border:1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+    }
+
+    /* Progress line */
+    #progress{
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 2px;
+      width: 0;
+      background: linear-gradient(90deg, var(--cyan), var(--teal), var(--vio));
+      box-shadow: 0 0 18px rgba(34,211,238,0.35);
+      z-index: 100;
+    }
+
+    /* Floating nav */
+    .dock{
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .aurora{animation:none;}
+      .reveal{opacity:1; transform:none;}
+      .shine::before{animation:none;}
+    }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "ui-sans-serif", "system-ui"],
+            mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+          }
         }
-    </style>
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="font-sans antialiased selection:bg-teal-200">
 
-    <!-- Header / Context -->
-    <header class="bg-white shadow-sm border-b border-stone-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div class="flex flex-col md:flex-row justify-between items-center">
-                <div>
-                    <h1 class="text-3xl font-bold text-stone-800 tracking-tight">Axiomdeta <span class="text-teal-600">x</span> 英维克</h1>
-                    <p class="mt-2 text-sm text-stone-500">战略合作方向深度研究报告</p>
-                </div>
-                <div class="mt-4 md:mt-0 text-right">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
-                        战略协同
-                    </span>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-stone-100 text-stone-800 ml-2">
-                        跨国交付
-                    </span>
-                </div>
-            </div>
-            
-            <!-- Intro Paragraph -->
-            <div class="mt-6 max-w-4xl text-stone-600 text-sm leading-relaxed">
-                <p>
-                    本交互式仪表盘旨在解析新加坡 Axiomdeta 与英维克（Envicool）公司的战略合作蓝图。
-                    基于对源报告的分析，双方合作聚焦于三大核心支柱：<strong>技术研发（深圳总部）</strong>、<strong>制造供应链（泰国工厂）</strong>以及<strong>前端工程交付（新加坡-新山协同）</strong>。
-                    请点击下方卡片，探索各战略板块的具体内容与数据洞察。
-                </p>
-            </div>
-        </div>
-    </header>
+<body class="font-sans antialiased selection:bg-cyan-300/30 selection:text-white">
+  <div id="progress"></div>
+  <div class="aurora"></div>
+  <div class="gridmask"></div>
+  <canvas id="fx"></canvas>
 
-    <!-- Main Content Area -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-
-        <!-- Navigation Cards (Strategic Pillars) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-            <!-- Card 1: Shenzhen -->
-            <div id="card-shenzhen" class="bg-white p-6 rounded-xl border-2 border-transparent cursor-pointer hover:border-teal-200 transition-all duration-200 active-card" onclick="selectStrategy('shenzhen')">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="text-2xl font-bold text-stone-800">01</div>
-                    <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">R&D</div>
-                </div>
-                <h3 class="text-lg font-semibold text-stone-900">液冷微模块 & 边缘计算</h3>
-                <p class="text-xs text-stone-500 mt-1 uppercase tracking-wider">英维克深圳总部</p>
-                <p class="mt-3 text-sm text-stone-600">聚焦核心热管理技术研发，特别是针对高密度计算场景的液冷解决方案。</p>
-            </div>
-
-            <!-- Card 2: Thailand -->
-            <div id="card-thailand" class="bg-white p-6 rounded-xl border-2 border-transparent cursor-pointer hover:border-teal-200 transition-all duration-200" onclick="selectStrategy('thailand')">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="text-2xl font-bold text-stone-800">02</div>
-                    <div class="h-8 w-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 font-bold">MFG</div>
-                </div>
-                <h3 class="text-lg font-semibold text-stone-900">东南亚制造协同</h3>
-                <p class="text-xs text-stone-500 mt-1 uppercase tracking-wider">英维克泰国工厂</p>
-                <p class="mt-3 text-sm text-stone-600">利用东南亚供应链优势，建立海外制造基地，保障产能与响应速度。</p>
-            </div>
-
-            <!-- Card 3: Singapore/JB -->
-            <div id="card-singapore" class="bg-white p-6 rounded-xl border-2 border-transparent cursor-pointer hover:border-teal-200 transition-all duration-200" onclick="selectStrategy('singapore')">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="text-2xl font-bold text-stone-800">03</div>
-                    <div class="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold">SVC</div>
-                </div>
-                <h3 class="text-lg font-semibold text-stone-900">新加坡工程交付</h3>
-                <p class="text-xs text-stone-500 mt-1 uppercase tracking-wider">新山营销与交付团队</p>
-                <p class="mt-3 text-sm text-stone-600">依托新山（Johor Bahru）团队，为新加坡市场提供本地化的高效工程实施与服务。</p>
-            </div>
+  <!-- Top bar -->
+  <header class="sticky top-0 z-40">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
+      <div class="glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <i data-lucide="cpu" class="w-5 h-5 text-cyan-200"></i>
+          </div>
+          <div>
+            <div class="text-sm text-white/70">Strategy Showcase</div>
+            <div class="font-extrabold tracking-tight">Envicool <span class="text-cyan-300">×</span> AxiomDeta</div>
+          </div>
         </div>
 
-        <!-- Dynamic Content Section -->
-        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2">
-                
-                <!-- Text/Analysis Column -->
-                <div class="p-8 lg:p-10 flex flex-col justify-center bg-stone-50">
-                    <h2 id="detail-title" class="text-2xl font-bold text-stone-900 mb-2">液冷微模块技术优势</h2>
-                    <span id="detail-location" class="inline-block mb-6 text-xs font-semibold tracking-widest text-teal-600 uppercase">LOCATION: SHENZHEN HQ</span>
-                    
-                    <div id="detail-content" class="prose prose-stone prose-sm">
-                        <p>英维克总部作为技术策源地，重点突破<strong>全链条液冷</strong>技术。针对边缘计算场景，液冷微模块能够显著降低 PUE（电源使用效率），满足高算力密度下的散热需求。</p>
-                        <ul class="list-disc pl-5 space-y-2 mt-4">
-                            <li><strong>核心产品：</strong> Coolinside 全链条液冷解决方案。</li>
-                            <li><strong>应用场景：</strong> AI 算力中心、边缘数据中心。</li>
-                            <li><strong>战略价值：</strong> 确立技术领先地位，为东南亚市场提供标准化、模块化的高端产品。</li>
-                        </ul>
+        <div class="hidden md:flex items-center gap-2 text-xs text-white/70">
+          <span class="pill rounded-full px-3 py-1">Open Standards</span>
+          <span class="pill rounded-full px-3 py-1">Liquid Cooling</span>
+          <span class="pill rounded-full px-3 py-1">SEA Delivery</span>
+        </div>
+
+        <button id="cta" class="shine rounded-2xl px-4 py-2 text-sm font-semibold">
+          <span class="flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+            Enter Dashboard
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="home" class="relative">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-14">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7">
+          <div class="reveal inline-flex items-center gap-2 pill rounded-full px-3 py-1 text-xs text-white/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-pulse"></span>
+            One‑Page · Interactive · Animation‑Heavy
+          </div>
+
+          <h1 class="reveal mt-5 text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight neon">
+            A closed‑loop delivery stack for
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-teal-300 to-violet-300">AI‑density infrastructure</span>
+          </h1>
+
+          <p class="reveal mt-5 text-white/70 text-base sm:text-lg leading-relaxed max-w-2xl">
+            以 Envicool 的产品与项目为核心：AxiomDeta 提供 OCP 机柜/供电集成、制造放大与新加坡/新山交付体系，让 Envicool 更快、更稳、更低风险地拿下高密度液冷项目。
+          </p>
+
+          <div class="reveal mt-7 flex flex-col sm:flex-row gap-3">
+            <a href="#pillars" class="glass rounded-2xl px-5 py-3 text-sm font-semibold border border-white/10 hover:border-white/20 transition">
+              <span class="flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-teal-200"></i>
+                Explore Pillars
+              </span>
+            </a>
+            <a href="#radar" class="rounded-2xl px-5 py-3 text-sm font-semibold bg-white/10 border border-white/10 hover:bg-white/15 transition">
+              <span class="flex items-center gap-2">
+                <i data-lucide="radar" class="w-4 h-4 text-cyan-200"></i>
+                Synergy Radar
+              </span>
+            </a>
+          </div>
+
+          <div class="reveal mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="glass rounded-2xl p-4">
+              <div class="text-xs text-white/60">Target PUE</div>
+              <div class="mt-2 text-2xl font-extrabold"><span data-count="1.12">0</span></div>
+              <div class="mt-1 text-xs text-white/50">liquid micro‑module</div>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="text-xs text-white/60">Delivery Radius</div>
+              <div class="mt-2 text-2xl font-extrabold"><span data-count="2">0</span><span class="text-white/70">h</span></div>
+              <div class="mt-1 text-xs text-white/50">SG ↔ JB</div>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="text-xs text-white/60">Lead‑time</div>
+              <div class="mt-2 text-2xl font-extrabold"><span data-count="40">0</span><span class="text-white/70">%</span></div>
+              <div class="mt-1 text-xs text-white/50">reduction</div>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="text-xs text-white/60">Supply‑chain</div>
+              <div class="mt-2 text-2xl font-extrabold"><span data-count="92">0</span></div>
+              <div class="mt-1 text-xs text-white/50">resilience score</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="reveal relative glass rounded-[28px] p-5 overflow-hidden">
+            <div class="absolute inset-0 opacity-70" style="background: radial-gradient(900px 350px at 70% 10%, rgba(34,211,238,0.18), transparent 50%), radial-gradient(650px 280px at 10% 70%, rgba(167,139,250,0.18), transparent 55%);"></div>
+
+            <div class="relative">
+              <div class="flex items-center justify-between">
+                <div class="text-xs text-white/60">Live Signal</div>
+                <div class="pill rounded-full px-3 py-1 text-xs text-white/70">Auto‑demo</div>
+              </div>
+
+              <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="glass rounded-2xl p-4 border border-white/10">
+                  <div class="text-xs text-white/60">Thermal Headroom</div>
+                  <div class="mt-2 flex items-center gap-2">
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div id="bar1" class="h-full w-0 rounded-full" style="background: linear-gradient(90deg, rgba(34,211,238,0.9), rgba(20,184,166,0.9));"></div>
                     </div>
-
-                    <div class="mt-8 pt-6 border-t border-stone-200">
-                        <div class="flex items-center space-x-4">
-                            <div>
-                                <p class="text-xs text-stone-500">关键指标</p>
-                                <p id="metric-1" class="text-xl font-bold text-stone-800">PUE < 1.15</p>
-                            </div>
-                            <div class="h-8 w-px bg-stone-300"></div>
-                            <div>
-                                <p class="text-xs text-stone-500">研发重点</p>
-                                <p id="metric-2" class="text-xl font-bold text-stone-800">边缘计算适配</p>
-                            </div>
-                        </div>
+                    <div id="bar1v" class="text-xs text-white/70 w-10 text-right">0%</div>
+                  </div>
+                </div>
+                <div class="glass rounded-2xl p-4 border border-white/10">
+                  <div class="text-xs text-white/60">Delivery Confidence</div>
+                  <div class="mt-2 flex items-center gap-2">
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div id="bar2" class="h-full w-0 rounded-full" style="background: linear-gradient(90deg, rgba(167,139,250,0.9), rgba(251,113,133,0.85));"></div>
                     </div>
+                    <div id="bar2v" class="text-xs text-white/70 w-10 text-right">0%</div>
+                  </div>
                 </div>
+              </div>
 
-                <!-- Visualization Column -->
-                <div class="p-8 lg:p-10 bg-white flex flex-col items-center justify-center">
-                    <h4 class="text-sm font-medium text-stone-500 mb-6 w-full text-center" id="chart-title">能效对比：传统风冷 vs 液冷微模块</h4>
-                    <!-- Chart Container with Strict Constraints -->
-                    <div class="chart-container">
-                        <canvas id="mainChart"></canvas>
-                    </div>
-                    <p class="text-xs text-stone-400 mt-4 text-center italic" id="chart-caption">数据来源：基于行业标准模型估算</p>
+              <div class="mt-4 glass rounded-2xl p-4 border border-white/10">
+                <div class="flex items-center justify-between">
+                  <div class="text-xs text-white/60">PUE Trajectory (sim.)</div>
+                  <div class="text-xs text-white/50 font-mono">chart.js</div>
                 </div>
+                <div class="mt-3" style="height: 220px;">
+                  <canvas id="heroChart"></canvas>
+                </div>
+              </div>
 
+              <div class="mt-4 flex items-center justify-between text-xs text-white/55">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-teal-200"></i>
+                  <span>Scale-ready (China + 1)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="leaf" class="w-4 h-4 text-cyan-200"></i>
+                  <span>Bid-ready compliance</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i data-lucide="zap" class="w-4 h-4 text-violet-200"></i>
+                  <span>High-density enablement</span>
+                </div>
+              </div>
             </div>
+          </div>
         </div>
 
-        <!-- Synthesis / Summary Section -->
-        <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Summary Text -->
-            <div class="lg:col-span-1">
-                <h2 class="text-xl font-bold text-stone-900 mb-4">战略综合分析</h2>
-                <p class="text-sm text-stone-600 mb-4">
-                    通过整合深圳的技术研发、泰国的生产制造以及新加坡/新山的在地服务，Axiomdeta 与英维克构建了一个闭环的东南亚交付生态系统。
-                </p>
-                <div class="bg-white p-4 rounded-lg border border-stone-200 shadow-sm">
-                    <h4 class="text-sm font-bold text-teal-700 mb-2">合作价值点：</h4>
-                    <ul class="text-sm text-stone-600 space-y-2">
-                        <li class="flex items-start">
-                            <span class="mr-2 text-teal-500">▪</span>
-                            <span><strong>成本优化：</strong> 泰国制造与新山人力协同降低总交付成本。</span>
-                        </li>
-                        <li class="flex items-start">
-                            <span class="mr-2 text-teal-500">▪</span>
-                            <span><strong>响应速度：</strong> 临近新加坡的地理优势实现"2小时服务圈"。</span>
-                        </li>
-                        <li class="flex items-start">
-                            <span class="mr-2 text-teal-500">▪</span>
-                            <span><strong>技术前瞻：</strong> 液冷技术直接对接新加坡数据中心绿色标准。</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+      </div>
+    </div>
+  </section>
 
-            <!-- Radar Chart -->
-            <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-stone-200">
-                <h3 class="text-sm font-medium text-stone-500 mb-4 text-center">协同效应雷达图 (Synergy Radar)</h3>
-                <div class="chart-container" style="height: 300px;">
-                    <canvas id="radarChart"></canvas>
-                </div>
+  <!-- Pillars -->
+  <section id="pillars" class="relative">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+      <div class="reveal flex items-end justify-between gap-4">
+        <div>
+          <div class="text-xs text-white/60">Enablement Pillars</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Envicool growth engine (enabled by AxiomDeta)</h2>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-xs text-white/60">
+          <span class="pill rounded-full px-3 py-1">Click to switch</span>
+          <span class="pill rounded-full px-3 py-1">Tilt + glow</span>
+        </div>
+      </div>
+
+      <div class="mt-6 grid lg:grid-cols-3 gap-5">
+        <!-- Shenzhen -->
+        <button data-key="shenzhen" class="reveal tilt group relative glass rounded-[22px] p-6 text-left overflow-hidden" aria-label="Shenzhen pillar">
+          <div class="tiltGlow"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-white/60">01 · PRODUCT</div>
+              <div class="h-9 w-9 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                <i data-lucide="thermometer" class="w-5 h-5 text-cyan-200"></i>
+              </div>
             </div>
+            <div class="mt-4">
+              <div class="text-xl font-extrabold">Envicool 液冷产品化</div>
+              <div class="mt-1 text-sm text-white/65">以 Envicool 为主线 · AxiomDeta 做系统集成与工程化加速</div>
+            </div>
+            <div class="mt-4 text-sm text-white/70 leading-relaxed">
+              把 Envicool 的冷板/浸没能力快速“工程化落地”：AxiomDeta 提供机柜/供电接口定义、结构公差基准与可制造性（DFM），降低部署复杂度与现场返工风险。
+            </div>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">OCP-ready</span>
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">DFM/DFT</span>
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">Fast integration</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Thailand -->
+        <button data-key="thailand" class="reveal tilt group relative glass rounded-[22px] p-6 text-left overflow-hidden" aria-label="Thailand pillar">
+          <div class="tiltGlow"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-white/60">02 · SCALE</div>
+              <div class="h-9 w-9 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                <i data-lucide="factory" class="w-5 h-5 text-amber-200"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-xl font-extrabold">产能放大与合规</div>
+              <div class="mt-1 text-sm text-white/65">AxiomDeta 制造网络 · 让 Envicool 快速复制交付</div>
+            </div>
+            <div class="mt-4 text-sm text-white/70 leading-relaxed">
+              AxiomDeta 提供“China + 1”制造与物料体系：帮助 Envicool 以更短交期、更可控成本进入 SEA 客户清单，同时把合规与关税不确定性降到最低。
+            </div>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">Capacity</span>
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">Tariff hedge</span>
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">SEA hub</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Singapore/JB -->
+        <button data-key="singapore" class="reveal tilt group relative glass rounded-[22px] p-6 text-left overflow-hidden" aria-label="Singapore pillar">
+          <div class="tiltGlow"></div>
+          <div class="relative">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-white/60">03 · DELIVERY</div>
+              <div class="h-9 w-9 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                <i data-lucide="workflow" class="w-5 h-5 text-violet-200"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="text-xl font-extrabold">本地化交付与运维</div>
+              <div class="mt-1 text-sm text-white/65">AxiomDeta SG/JB 团队 · 让 Envicool 项目落地更稳</div>
+            </div>
+            <div class="mt-4 text-sm text-white/70 leading-relaxed">
+              AxiomDeta 负责客户接口、项目管理与现场工程能力（SG/JB）：为 Envicool 提供更强的本地响应与验收保障，减少停机窗口与交付摩擦。
+            </div>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">2hr SLA</span>
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">Cross‑border</span>
+              <span class="pill rounded-full px-3 py-1 text-xs text-white/70">Ops‑ready</span>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Dynamic panel -->
+      <div class="mt-6 grid lg:grid-cols-12 gap-5">
+        <div class="reveal lg:col-span-5 glass rounded-[24px] p-6">
+          <div class="flex items-start justify-between">
+            <div>
+              <div id="panelTag" class="text-xs text-white/60">LOCATION</div>
+              <div id="panelTitle" class="mt-2 text-2xl font-extrabold">液冷微模块 · Liquid Cooling</div>
+              <div id="panelSub" class="mt-1 text-sm text-white/65">LOCATION: SHENZHEN HQ</div>
+            </div>
+            <div class="h-10 w-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+              <i id="panelIcon" data-lucide="thermometer" class="w-5 h-5 text-cyan-200"></i>
+            </div>
+          </div>
+
+          <div id="panelBody" class="mt-4 text-sm text-white/72 leading-relaxed">
+            AI 与边缘计算带来机柜功率密度跃迁，传统风冷边际收益迅速收敛。深圳作为技术策源地，输出可复制的液冷模块能力，优先解决部署复杂度与能效瓶颈。
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-3">
+            <div class="pill rounded-2xl p-4">
+              <div class="text-xs text-white/60">关键指标</div>
+              <div id="m1" class="mt-2 text-lg font-extrabold">PUE < 1.15</div>
+            </div>
+            <div class="pill rounded-2xl p-4">
+              <div class="text-xs text-white/60">研发重点</div>
+              <div id="m2" class="mt-2 text-lg font-extrabold">高密度散热</div>
+            </div>
+          </div>
+
+          <div class="mt-4 text-xs text-white/50">
+            * 数据为演示用模拟（可替换为你的真实测量/投标指标）。
+          </div>
         </div>
 
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-stone-50 border-t border-stone-200 mt-12 py-8">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-stone-400 text-xs">© 2025 Strategic Research Report Visualization. Generated based on provided source material.</p>
+        <div class="reveal lg:col-span-7 glass rounded-[24px] p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-white/60">Interactive Visualization</div>
+              <div id="panelChartTitle" class="mt-1 text-sm font-semibold">能效趋势模拟：传统 vs 液冷（PUE）</div>
+            </div>
+            <div class="text-xs text-white/45 font-mono">Chart.js + GSAP</div>
+          </div>
+          <div class="mt-3" style="height: 320px;">
+            <canvas id="mainChart"></canvas>
+          </div>
         </div>
-    </footer>
+      </div>
+    </div>
+  </section>
 
-    <!-- Logic Script -->
-    <script>
-        // Data Store for Content
-        const strategyData = {
-            shenzhen: {
-                title: "液冷微模块 (Liquid Cooling)",
-                location: "LOCATION: SHENZHEN HQ",
-                content: `
-                    <p><strong>背景：</strong> 随着 AI 和边缘计算的兴起，单机柜功率密度激增，传统风冷面临瓶颈。</p>
-                    <p><strong>英维克深圳总部角色：</strong> 作为研发核心，专注于开发高能效的 Coolinside 液冷全链条技术。这不仅是产品的输出，更是标准的输出。</p>
-                    <ul class="list-disc pl-5 space-y-2 mt-4 text-stone-600">
-                        <li><strong>技术方向：</strong> 冷板式液冷与浸没式液冷技术储备。</li>
-                        <li><strong>边缘计算协同：</strong> 针对分布式边缘站点开发的模块化液冷单元，即插即用。</li>
-                    </ul>
-                `,
-                metrics: { m1: "PUE < 1.15", m2: "高密度散热" },
-                chartTitle: "能效趋势模拟：传统 vs 液冷 (PUE)",
-                chartType: 'line',
-                chartData: {
-                    labels: ['2021', '2022', '2023', '2024', '2025(E)'],
-                    datasets: [
-                        {
-                            label: '传统风冷 PUE',
-                            data: [1.6, 1.58, 1.55, 1.52, 1.50],
-                            borderColor: '#a8a29e', // Stone-400
-                            backgroundColor: 'transparent',
-                            borderDash: [5, 5],
-                            tension: 0.4
-                        },
-                        {
-                            label: '英维克液冷微模块 PUE',
-                            data: [1.3, 1.25, 1.20, 1.15, 1.12],
-                            borderColor: '#0d9488', // Teal-600
-                            backgroundColor: 'rgba(13, 148, 136, 0.1)',
-                            fill: true,
-                            tension: 0.4
-                        }
-                    ]
-                }
-            },
-            thailand: {
-                title: "东南亚制造协同 (Manufacturing)",
-                location: "LOCATION: THAILAND FACTORY",
-                content: `
-                    <p><strong>背景：</strong> 全球供应链重构背景下，客户对供应链安全与多元化提出更高要求。</p>
-                    <p><strong>英维克泰国工厂角色：</strong> 作为海外主要生产基地，承接标准化产品的规模化制造。</p>
-                    <ul class="list-disc pl-5 space-y-2 mt-4 text-stone-600">
-                        <li><strong>产能辐射：</strong> 直接覆盖东南亚市场，大幅缩短物流周期。</li>
-                        <li><strong>风险对冲：</strong> 提供"China + 1"的供应链选项，满足国际客户合规要求。</li>
-                        <li><strong>成本优势：</strong> 优化制造成本，提升产品在东南亚市场的价格竞争力。</li>
-                    </ul>
-                `,
-                metrics: { m1: "物流周期 ↓40%", m2: "产能扩充" },
-                chartTitle: "区域制造产能与物流效率对比",
-                chartType: 'bar',
-                chartData: {
-                    labels: ['物流成本', '交付周期', '关税合规风险'],
-                    datasets: [
-                        {
-                            label: '传统出口模式',
-                            data: [85, 90, 70],
-                            backgroundColor: '#e7e5e4', // Stone-200
-                        },
-                        {
-                            label: '泰国本地制造',
-                            data: [50, 40, 20],
-                            backgroundColor: '#d97706', // Amber-600
-                        }
-                    ]
-                }
-            },
-            singapore: {
-                title: "新加坡工程交付 (Engineering & Delivery)",
-                location: "LOCATION: SINGAPORE & JOHOR BAHRU",
-                content: `
-                    <p><strong>背景：</strong> 新加坡作为亚太数据中心枢纽，对工程质量和服务响应速度要求极高，但本地人力成本昂贵。</p>
-                    <p><strong>双城协同模式：</strong> 利用地理邻近性，由<strong>英维克新山（Johor Bahru）团队</strong>作为营销和交付主力，支持新加坡前端。</p>
-                    <ul class="list-disc pl-5 space-y-2 mt-4 text-stone-600">
-                        <li><strong>新山团队：</strong> 提供具有成本竞争力的技术工程师与熟练工。</li>
-                        <li><strong>新加坡界面：</strong> Axiomdeta 负责客户接口与高层项目管理，新山团队负责落地实施。</li>
-                        <li><strong>服务圈：</strong> 实现跨境快速响应，覆盖安装、调试及售后运维。</li>
-                    </ul>
-                `,
-                metrics: { m1: "交付成本 ↓30%", m2: "2hr 响应圈" },
-                chartTitle: "交付团队职能分配 (新山-新加坡协同)",
-                chartType: 'doughnut',
-                chartData: {
-                    labels: ['现场实施 (JB Team)', '远程运维 (JB Team)', '项目管理 (SG Team)', '客户咨询 (SG Team)'],
-                    datasets: [{
-                        data: [45, 25, 20, 10],
-                        backgroundColor: [
-                            '#059669', // Emerald-600
-                            '#34d399', // Emerald-400
-                            '#0f172a', // Slate-900
-                            '#94a3b8'  // Slate-400
-                        ],
-                        borderWidth: 0
-                    }]
-                }
+  <!-- Radar -->
+  <section id="radar" class="relative">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+      <div class="reveal flex items-end justify-between gap-4">
+        <div>
+          <div class="text-xs text-white/60">Synthesis</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Synergy Radar</h2>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-xs text-white/60">
+          <span class="pill rounded-full px-3 py-1">scroll‑linked</span>
+          <span class="pill rounded-full px-3 py-1">counter‑up</span>
+        </div>
+      </div>
+
+      <div class="mt-6 grid lg:grid-cols-12 gap-5">
+        <div class="reveal lg:col-span-7 glass rounded-[24px] p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-white/60">Multi‑dimensional Strength</div>
+              <div class="mt-1 text-sm font-semibold">协同后综合能力（对比单一模式）</div>
+            </div>
+            <div class="text-xs text-white/45 font-mono">radar</div>
+          </div>
+          <div class="mt-3" style="height: 360px;">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="reveal lg:col-span-5 glass rounded-[24px] p-6">
+          <div class="text-xs text-white/60">Executive Summary</div>
+          <div class="mt-2 text-lg font-extrabold">Envicool 的收益：更快成交、更稳交付</div>
+          <p class="mt-3 text-sm text-white/72 leading-relaxed">
+            AxiomDeta 把机柜/供电、制造与本地工程交付串成一条“可复制”的交付链路：Envicool 只需聚焦核心液冷产品与方案价值，就能更快推进客户 PoC → 量产 → 运维，显著降低交付风险。
+          </p>
+
+          <div class="mt-5 space-y-3">
+            <div class="pill rounded-2xl p-4">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold">成本优化</div>
+                <div class="text-xs text-white/60">Thailand + JB leverage</div>
+              </div>
+              <div class="mt-2 w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[78%] rounded-full" style="background: linear-gradient(90deg, rgba(251,191,36,0.9), rgba(34,211,238,0.55));"></div>
+              </div>
+            </div>
+            <div class="pill rounded-2xl p-4">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold">响应速度</div>
+                <div class="text-xs text-white/60">2hr service circle</div>
+              </div>
+              <div class="mt-2 w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[88%] rounded-full" style="background: linear-gradient(90deg, rgba(20,184,166,0.9), rgba(167,139,250,0.65));"></div>
+              </div>
+            </div>
+            <div class="pill rounded-2xl p-4">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold">技术前瞻</div>
+                <div class="text-xs text-white/60">PUE‑driven roadmap</div>
+              </div>
+              <div class="mt-2 w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full w-[84%] rounded-full" style="background: linear-gradient(90deg, rgba(34,211,238,0.9), rgba(251,113,133,0.6));"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-col sm:flex-row gap-3">
+            <a class="glass rounded-2xl px-5 py-3 text-sm font-semibold border border-white/10 hover:border-white/20 transition" href="#pillars">
+              <span class="flex items-center gap-2">
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-cyan-200"></i>
+                Switch Pillars
+              </span>
+            </a>
+            <a class="rounded-2xl px-5 py-3 text-sm font-semibold bg-white/10 border border-white/10 hover:bg-white/15 transition" href="#home">
+              <span class="flex items-center gap-2">
+                <i data-lucide="arrow-up" class="w-4 h-4 text-teal-200"></i>
+                Back to Top
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal mt-8 text-center text-xs text-white/45">
+        © 2025 · One‑Page Tech Demo (Tailwind + GSAP + Chart.js + Canvas FX)
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Dock -->
+  <div class="dock">
+    <div class="glass rounded-2xl px-3 py-2 flex items-center gap-2">
+      <a href="#home" class="pill rounded-xl px-3 py-2 text-xs text-white/70 hover:text-white transition">Home</a>
+      <a href="#pillars" class="pill rounded-xl px-3 py-2 text-xs text-white/70 hover:text-white transition">Pillars</a>
+      <a href="#radar" class="pill rounded-xl px-3 py-2 text-xs text-white/70 hover:text-white transition">Radar</a>
+      <button id="toggleFX" class="pill rounded-xl px-3 py-2 text-xs text-white/70 hover:text-white transition">FX: ON</button>
+    </div>
+  </div>
+
+  <script>
+    // Icons
+    lucide.createIcons();
+
+    // Scroll progress bar
+    const progress = document.getElementById('progress');
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const p = h > 0 ? (window.scrollY / h) : 0;
+      progress.style.width = (p * 100).toFixed(2) + '%';
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Smooth CTA
+    document.getElementById('cta').addEventListener('click', () => {
+      document.querySelector('#pillars').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // GSAP reveals
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.reveal').forEach((el, i) => {
+      gsap.to(el, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.9,
+        ease: 'power3.out',
+        delay: i * 0.02,
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 85%',
+        }
+      })
+    })
+
+    // Counter-up
+    function animateCounters(){
+      document.querySelectorAll('[data-count]').forEach(node => {
+        const end = parseFloat(node.getAttribute('data-count'));
+        const isFloat = String(end).includes('.')
+        gsap.fromTo(node, { innerText: 0 }, {
+          innerText: end,
+          duration: 1.4,
+          ease: 'power2.out',
+          snap: { innerText: isFloat ? 0.01 : 1 },
+          scrollTrigger: {
+            trigger: node,
+            start: 'top 90%',
+            once: true
+          },
+          onUpdate: () => {
+            const v = parseFloat(node.innerText);
+            node.innerText = isFloat ? v.toFixed(2) : Math.round(v);
+          }
+        })
+      })
+    }
+    animateCounters();
+
+    // Mini bars demo
+    function animBars(){
+      const bar1 = document.getElementById('bar1');
+      const bar2 = document.getElementById('bar2');
+      const bar1v = document.getElementById('bar1v');
+      const bar2v = document.getElementById('bar2v');
+      gsap.to(bar1, { width: '86%', duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: bar1, start: 'top 85%', once: true }});
+      gsap.to(bar2, { width: '92%', duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: bar2, start: 'top 85%', once: true }});
+      gsap.to({v:0},{ v:86, duration: 1.1, ease:'power3.out', scrollTrigger:{trigger:bar1,start:'top 85%',once:true}, onUpdate(){ bar1v.textContent = Math.round(this.targets()[0].v) + '%'; }});
+      gsap.to({v:0},{ v:92, duration: 1.2, ease:'power3.out', scrollTrigger:{trigger:bar2,start:'top 85%',once:true}, onUpdate(){ bar2v.textContent = Math.round(this.targets()[0].v) + '%'; }});
+    }
+    animBars();
+
+    // Tilt cards
+    const tilts = document.querySelectorAll('.tilt');
+    tilts.forEach(card => {
+      const damp = 18; // smaller = stronger
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        const rx = (0.5 - y) * 12;
+        const ry = (x - 0.5) * 14;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
+        card.style.setProperty('--mx', (x*100).toFixed(1) + '%');
+        card.style.setProperty('--my', (y*100).toFixed(1) + '%');
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+      });
+    });
+
+    // Charts
+    const makeGradient = (ctx) => {
+      const g = ctx.createLinearGradient(0,0,0,260);
+      g.addColorStop(0,'rgba(34,211,238,0.35)');
+      g.addColorStop(1,'rgba(34,211,238,0.00)');
+      return g;
+    };
+
+    const heroCtx = document.getElementById('heroChart').getContext('2d');
+    const heroChart = new Chart(heroCtx, {
+      type: 'line',
+      data: {
+        labels: ['2021','2022','2023','2024','2025E'],
+        datasets: [
+          {
+            label: 'Air (baseline)',
+            data: [1.60,1.58,1.55,1.52,1.50],
+            borderColor: 'rgba(255,255,255,0.35)',
+            borderDash: [6,6],
+            pointRadius: 0,
+            tension: 0.35,
+          },
+          {
+            label: 'Liquid micro‑module',
+            data: [1.30,1.25,1.20,1.15,1.12],
+            borderColor: 'rgba(34,211,238,0.95)',
+            backgroundColor: makeGradient(heroCtx),
+            fill: true,
+            pointRadius: 0,
+            tension: 0.35,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: 'rgba(255,255,255,0.70)' } },
+          tooltip: {
+            backgroundColor: 'rgba(10,12,16,0.92)',
+            borderColor: 'rgba(255,255,255,0.12)',
+            borderWidth: 1,
+            titleColor: 'rgba(255,255,255,0.9)',
+            bodyColor: 'rgba(255,255,255,0.75)'
+          }
+        },
+        scales: {
+          x: { ticks: { color:'rgba(255,255,255,0.55)' }, grid:{ color:'rgba(255,255,255,0.06)' } },
+          y: { ticks: { color:'rgba(255,255,255,0.55)' }, grid:{ color:'rgba(255,255,255,0.06)' } }
+        }
+      }
+    });
+
+    const ctxMain = document.getElementById('mainChart').getContext('2d');
+    let mainChart;
+
+    const strategyData = {
+      shenzhen: {
+        icon: 'thermometer',
+        title: 'Envicool 产品工程化 · Liquid Cooling',
+        sub: 'Enablement: System integration & validation',
+        body: 'Envicool 的液冷能力需要被快速“装进”机柜/供电与现场工程体系。AxiomDeta 提供机械/电气接口定义、工艺与公差基准、测试验证与 OCP 对齐路径，帮助 Envicool 更快完成 PoC 与量产交付。',
+        m1: '集成周期 ↓30–40%',
+        m2: '验证/验收可控',
+        chartTitle: '能效趋势模拟：传统 vs 液冷（PUE）',
+        type: 'line',
+        data: {
+          labels: ['2021','2022','2023','2024','2025E'],
+          datasets: [
+            { label:'传统风冷', data:[1.60,1.58,1.55,1.52,1.50], borderColor:'rgba(255,255,255,0.30)', borderDash:[6,6], pointRadius:0, tension:0.35 },
+            { label:'液冷微模块', data:[1.30,1.25,1.20,1.15,1.12], borderColor:'rgba(20,184,166,0.95)', backgroundColor:'rgba(20,184,166,0.18)', fill:true, pointRadius:0, tension:0.35 },
+          ]
+        }
+      },
+      thailand: {
+        icon: 'factory',
+        title: '制造放大与合规 · Manufacturing',
+        sub: 'LOCATION: THAILAND FACTORY',
+        body: 'AxiomDeta 的 SEA 制造与供应链体系为 Envicool 提供可扩展产能：物料可追溯、工艺一致性、交付周期可控，从而把项目从样机顺滑推向批量。',
+        m1: '交期可控',
+        m2: '一致性制造',
+        chartTitle: '区域制造：成本/周期/风险对比（越低越好）',
+        type: 'bar',
+        data: {
+          labels: ['物流成本','交付周期','合规风险'],
+          datasets: [
+            { label:'传统出口', data:[85,90,70], backgroundColor:'rgba(255,255,255,0.16)', borderColor:'rgba(255,255,255,0.18)' },
+            { label:'泰国本地制造', data:[50,40,20], backgroundColor:'rgba(251,191,36,0.55)', borderColor:'rgba(251,191,36,0.55)' }
+          ]
+        }
+      },
+      singapore: {
+        icon: 'workflow',
+        title: '本地交付与运维 · Delivery',
+        sub: 'LOCATION: SINGAPORE & JOHOR BAHRU',
+        body: 'AxiomDeta 以 SG/JB 工程团队为 Envicool 项目提供现场实施、调试、验收与运维支持：缩短停机窗口、提升一次通过率，并增强客户信任与续单概率。',
+        m1: '一次验收通过率 ↑',
+        m2: '2hr 响应圈',
+        chartTitle: '交付职能分配（SG ↔ JB）',
+        type: 'doughnut',
+        data: {
+          labels: ['现场实施（JB）','远程运维（JB）','项目管理（SG）','客户咨询（SG）'],
+          datasets: [{
+            data: [45,25,20,10],
+            backgroundColor: [
+              'rgba(34,211,238,0.65)',
+              'rgba(20,184,166,0.60)',
+              'rgba(167,139,250,0.55)',
+              'rgba(251,113,133,0.50)'
+            ],
+            borderWidth: 0
+          }]
+        }
+      }
+    };
+
+    function makeMainChart(type, data){
+      if(mainChart) mainChart.destroy();
+      mainChart = new Chart(ctxMain, {
+        type,
+        data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: 'rgba(255,255,255,0.70)', usePointStyle: true } },
+            tooltip: {
+              backgroundColor: 'rgba(10,12,16,0.92)',
+              borderColor: 'rgba(255,255,255,0.12)',
+              borderWidth: 1,
+              titleColor: 'rgba(255,255,255,0.9)',
+              bodyColor: 'rgba(255,255,255,0.75)'
             }
-        };
-
-        // Initialize Charts
-        let mainChartInstance = null;
-        let radarChartInstance = null;
-
-        function initMainChart(type, data, title) {
-            const ctx = document.getElementById('mainChart').getContext('2d');
-            
-            if (mainChartInstance) {
-                mainChartInstance.destroy();
-            }
-
-            const config = {
-                type: type,
-                data: data,
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                usePointStyle: true,
-                                padding: 20,
-                                font: { family: "'ui-sans-serif', system-ui" }
-                            }
-                        },
-                        tooltip: {
-                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                            titleColor: '#1c1917',
-                            bodyColor: '#44403c',
-                            borderColor: '#e7e5e4',
-                            borderWidth: 1,
-                            padding: 10,
-                            displayColors: true
-                        }
-                    },
-                    scales: type === 'doughnut' ? {} : {
-                        y: {
-                            beginAtZero: false,
-                            grid: { color: '#f5f5f4' }
-                        },
-                        x: {
-                            grid: { display: false }
-                        }
-                    }
-                }
-            };
-            
-            mainChartInstance = new Chart(ctx, config);
+          },
+          scales: (type === 'doughnut') ? {} : {
+            x: { ticks: { color:'rgba(255,255,255,0.55)' }, grid:{ color:'rgba(255,255,255,0.06)' } },
+            y: { ticks: { color:'rgba(255,255,255,0.55)' }, grid:{ color:'rgba(255,255,255,0.06)' } }
+          }
         }
+      });
+    }
 
-        function initRadarChart() {
-            const ctx = document.getElementById('radarChart').getContext('2d');
-            radarChartInstance = new Chart(ctx, {
-                type: 'radar',
-                data: {
-                    labels: ['技术先进性', '制造成本', '交付速度', '供应链韧性', '本地化服务'],
-                    datasets: [{
-                        label: '协同后综合能力',
-                        data: [90, 85, 88, 92, 80],
-                        fill: true,
-                        backgroundColor: 'rgba(20, 184, 166, 0.2)', // Teal
-                        borderColor: '#0d9488',
-                        pointBackgroundColor: '#0d9488',
-                        pointBorderColor: '#fff',
-                        pointHoverBackgroundColor: '#fff',
-                        pointHoverBorderColor: '#0d9488'
-                    }, {
-                        label: '单一模式基准',
-                        data: [70, 60, 50, 50, 40],
-                        fill: true,
-                        backgroundColor: 'rgba(168, 162, 158, 0.2)', // Stone
-                        borderColor: '#a8a29e',
-                        pointBackgroundColor: '#a8a29e',
-                        borderDash: [5, 5]
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'bottom' }
-                    },
-                    scales: {
-                        r: {
-                            angleLines: { color: '#e7e5e4' },
-                            grid: { color: '#f5f5f4' },
-                            pointLabels: {
-                                font: { size: 12, family: "'ui-sans-serif', system-ui" },
-                                color: '#57534e'
-                            },
-                            ticks: { display: false, maxTicksLimit: 5 }
-                        }
-                    }
-                }
-            });
+    function setPanel(key){
+      const d = strategyData[key];
+      document.getElementById('panelTitle').textContent = d.title;
+      document.getElementById('panelSub').textContent = d.sub;
+      document.getElementById('panelBody').textContent = d.body;
+      document.getElementById('m1').textContent = d.m1;
+      document.getElementById('m2').textContent = d.m2;
+      document.getElementById('panelChartTitle').textContent = d.chartTitle;
+
+      // Update icon
+      const holder = document.getElementById('panelIcon');
+      holder.setAttribute('data-lucide', d.icon);
+      lucide.createIcons();
+
+      // Animate panel
+      gsap.fromTo('#panelTitle', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' });
+      gsap.fromTo('#panelBody',  { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'power2.out', delay: 0.05 });
+      gsap.fromTo('#mainChart',  { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+
+      makeMainChart(d.type, d.data);
+
+      // Highlight active pillar
+      document.querySelectorAll('[data-key]').forEach(b => {
+        b.classList.remove('ring-2','ring-cyan-300/60');
+      });
+      const active = document.querySelector(`[data-key="${key}"]`);
+      active.classList.add('ring-2','ring-cyan-300/60');
+    }
+
+    // Init main chart
+    setPanel('shenzhen');
+
+    document.querySelectorAll('[data-key]').forEach(btn => {
+      btn.addEventListener('click', () => setPanel(btn.getAttribute('data-key')));
+    });
+
+    // Radar chart
+    const radarCtx = document.getElementById('radarChart').getContext('2d');
+    const radar = new Chart(radarCtx, {
+      type: 'radar',
+      data: {
+        labels: ['产品竞争力','系统集成速度','制造放大能力','交付风险控制','本地化服务'],
+        datasets: [
+          {
+            label: 'Envicool（AxiomDeta 赋能后）',
+            data: [90,85,88,92,80],
+            backgroundColor: 'rgba(34,211,238,0.18)',
+            borderColor: 'rgba(34,211,238,0.85)',
+            pointBackgroundColor: 'rgba(34,211,238,0.85)',
+            pointBorderColor: 'rgba(255,255,255,0.75)'
+          },
+          {
+            label: '仅依靠单点能力（基准）',
+            data: [70,60,50,50,40],
+            backgroundColor: 'rgba(255,255,255,0.08)',
+            borderColor: 'rgba(255,255,255,0.35)',
+            borderDash: [6,6],
+            pointBackgroundColor: 'rgba(255,255,255,0.35)'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: 'rgba(255,255,255,0.70)' } },
+          tooltip: {
+            backgroundColor: 'rgba(10,12,16,0.92)',
+            borderColor: 'rgba(255,255,255,0.12)',
+            borderWidth: 1,
+            titleColor: 'rgba(255,255,255,0.9)',
+            bodyColor: 'rgba(255,255,255,0.75)'
+          }
+        },
+        scales: {
+          r: {
+            angleLines: { color: 'rgba(255,255,255,0.08)' },
+            grid: { color: 'rgba(255,255,255,0.08)' },
+            pointLabels: { color: 'rgba(255,255,255,0.70)', font: { size: 12 } },
+            ticks: { display: false }
+          }
         }
+      }
+    });
 
-        // Interaction Logic
-        function selectStrategy(key) {
-            // Update UI State
-            document.querySelectorAll('.active-card').forEach(el => {
-                el.classList.remove('active-card', 'bg-teal-50', 'border-teal-700');
-                el.classList.add('border-transparent');
-            });
-            const activeCard = document.getElementById(`card-${key}`);
-            activeCard.classList.add('active-card');
-            activeCard.classList.remove('border-transparent');
+    // Animate radar on scroll
+    ScrollTrigger.create({
+      trigger: '#radarChart',
+      start: 'top 85%',
+      once: true,
+      onEnter: () => {
+        gsap.fromTo(radar.data.datasets[0].data, { 0: 10 }, { duration: 0.01 });
+        gsap.fromTo('#radarChart', { scale: 0.98, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out' });
+      }
+    });
 
-            // Update Content
-            const data = strategyData[key];
-            const contentDiv = document.getElementById('detail-content');
-            
-            // Simple fade effect
-            contentDiv.style.opacity = '0';
-            
-            setTimeout(() => {
-                document.getElementById('detail-title').innerText = data.title;
-                document.getElementById('detail-location').innerText = data.location;
-                contentDiv.innerHTML = data.content;
-                document.getElementById('metric-1').innerText = data.metrics.m1;
-                document.getElementById('metric-2').innerText = data.metrics.m2;
-                document.getElementById('chart-title').innerText = data.chartTitle;
-                
-                contentDiv.style.opacity = '1';
-                
-                // Update Chart
-                initMainChart(data.chartType, data.chartData, data.chartTitle);
-            }, 150);
+    // Canvas particles FX
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let W, H, dpr;
+    let particles = [];
+    let fxOn = true;
+
+    function resize(){
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.width  = Math.floor(window.innerWidth  * dpr);
+      H = canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width  = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      particles = Array.from({length: Math.max(40, Math.floor(window.innerWidth/24))}, () => spawn());
+    }
+
+    function spawn(){
+      return {
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: (Math.random()*1.8+0.6)*dpr,
+        vx: (Math.random()*0.6-0.3)*dpr,
+        vy: (Math.random()*0.6-0.3)*dpr,
+        a: Math.random()*0.5 + 0.25
+      };
+    }
+
+    function step(){
+      if(!fxOn){ requestAnimationFrame(step); return; }
+      ctx.clearRect(0,0,W,H);
+
+      // soft vignette
+      const vg = ctx.createRadialGradient(W*0.5,H*0.25,0, W*0.5,H*0.35, Math.max(W,H)*0.7);
+      vg.addColorStop(0,'rgba(0,0,0,0)');
+      vg.addColorStop(1,'rgba(0,0,0,0.55)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0,0,W,H);
+
+      // particles
+      for(const p of particles){
+        p.x += p.vx; p.y += p.vy;
+        if(p.x < -50) p.x = W+50;
+        if(p.x > W+50) p.x = -50;
+        if(p.y < -50) p.y = H+50;
+        if(p.y > H+50) p.y = -50;
+
+        const glow = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y, 40*dpr);
+        glow.addColorStop(0, `rgba(34,211,238,${0.12*p.a})`);
+        glow.addColorStop(0.4, `rgba(20,184,166,${0.08*p.a})`);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y, 40*dpr, 0, Math.PI*2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255,255,255,${0.35*p.a})`;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // connect near
+      for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+          const a = particles[i], b = particles[j];
+          const dx = a.x-b.x, dy = a.y-b.y;
+          const dist = Math.sqrt(dx*dx+dy*dy);
+          if(dist < 140*dpr){
+            ctx.strokeStyle = `rgba(34,211,238,${(1 - dist/(140*dpr))*0.08})`;
+            ctx.lineWidth = 1*dpr;
+            ctx.beginPath();
+            ctx.moveTo(a.x,a.y);
+            ctx.lineTo(b.x,b.y);
+            ctx.stroke();
+          }
         }
+      }
 
-        // Init
-        document.addEventListener('DOMContentLoaded', () => {
-            selectStrategy('shenzhen'); // Default view
-            initRadarChart();
-        });
+      requestAnimationFrame(step);
+    }
 
-    </script>
+    window.addEventListener('resize', resize);
+    resize();
+    step();
+
+    const toggleBtn = document.getElementById('toggleFX');
+    toggleBtn.addEventListener('click', () => {
+      fxOn = !fxOn;
+      toggleBtn.textContent = fxOn ? 'FX: ON' : 'FX: OFF';
+      if(!fxOn){
+        ctx.clearRect(0,0,W,H);
+      }
+    });
+  </script>
 </body>
 </html>
